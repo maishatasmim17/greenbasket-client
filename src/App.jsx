@@ -75,6 +75,9 @@ export function App() {
                   <Route path="payment/success" element={<PaymentResultPage variant="success" />} />
                   <Route path="payment/fail" element={<PaymentResultPage variant="fail" />} />
                   <Route path="payment/cancel" element={<PaymentResultPage variant="cancel" />} />
+                  <Route path="success" element={<PaymentResultPage variant="success" />} />
+                  <Route path="fail" element={<PaymentResultPage variant="fail" />} />
+                  <Route path="cancel" element={<PaymentResultPage variant="cancel" />} />
                   <Route path="error" element={<ErrorPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
