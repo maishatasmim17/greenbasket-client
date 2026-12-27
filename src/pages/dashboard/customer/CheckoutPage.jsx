@@ -81,6 +81,16 @@ export const CheckoutPage = () => {
         toast.success(data?.message || 'Order placed successfully!');
         clearCartState();
         navigate('/dashboard/orders');
+      } else if (paymentMethod === 'stripe') {
+        const { data } = await api.post('/payments/stripe/create-checkout-session', {
+          shippingInfo: shipping,
+          couponCode: appliedCoupon?.code || undefined,
+        });
+        if (data?.sandboxConfigured && data?.url) {
+          window.location.href = data.url;
+        } else {
+          setDemoModal({ ...data, label: 'Stripe Test Mode' });
+        }
       } else {
         const { data } = await api.post('/payments/sslcommerz/init', {
           shippingInfo: shipping,
@@ -90,7 +100,7 @@ export const CheckoutPage = () => {
           window.location.href = data.gatewayUrl;
         } else {
           // Graceful sandbox demo modal when SSLCommerz env keys aren't configured yet
-          setDemoModal(data);
+          setDemoModal({ ...data, label: 'SSLCommerz Sandbox Mode' });
         }
       }
     } catch (err) {
@@ -169,7 +179,7 @@ export const CheckoutPage = () => {
             <h3 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-brand-600" /> Payment Method
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('cod')}
@@ -182,7 +192,23 @@ export const CheckoutPage = () => {
                 <Truck className="w-5 h-5 text-brand-700 mb-2" />
                 <p className="font-bold text-slate-900 text-sm">Cash on Delivery</p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Pay in cash when your groceries arrive.
+                  Pay in cash when groceries arrive.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('stripe')}
+                className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                  paymentMethod === 'stripe'
+                    ? 'border-brand-700 bg-brand-50/70'
+                    : 'border-slate-200 hover:border-brand-200'
+                }`}
+              >
+                <CreditCard className="w-5 h-5 text-indigo-600 mb-2" />
+                <p className="font-bold text-slate-900 text-sm">Stripe Card Pay</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Visa, Mastercard &amp; global cards.
                 </p>
               </button>
 
@@ -195,10 +221,10 @@ export const CheckoutPage = () => {
                     : 'border-slate-200 hover:border-brand-200'
                 }`}
               >
-                <CreditCard className="w-5 h-5 text-brand-700 mb-2" />
+                <ShieldCheck className="w-5 h-5 text-emerald-600 mb-2" />
                 <p className="font-bold text-slate-900 text-sm">SSLCommerz Online</p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Cards, bKash, Nagad &amp; net banking.
+                  bKash, Nagad &amp; local banking.
                 </p>
               </button>
             </div>
@@ -287,6 +313,8 @@ export const CheckoutPage = () => {
               </>
             ) : paymentMethod === 'cod' ? (
               `Place Order (${formatCurrency(payableTotal)})`
+            ) : paymentMethod === 'stripe' ? (
+              `Pay with Stripe (${formatCurrency(payableTotal)})`
             ) : (
               `Pay with SSLCommerz (${formatCurrency(payableTotal)})`
             )}
@@ -294,11 +322,11 @@ export const CheckoutPage = () => {
         </div>
       </form>
 
-      {/* Sandbox Callback Simulator Modal (only shown when SSLCommerz env keys aren't configured yet) */}
+      {/* Sandbox Callback Simulator Modal (only shown when gateway env keys aren't configured yet) */}
       {demoModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="gb-card max-w-md w-full p-6 space-y-4">
-            <span className="gb-eyebrow">SSLCommerz Sandbox Mode</span>
+            <span className="gb-eyebrow">{demoModal.label || 'Payment Sandbox Mode'}</span>
             <h3 className="font-display text-xl font-bold text-slate-900">
               Simulate Payment Result
             </h3>

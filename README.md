@@ -11,7 +11,7 @@ Modern, responsive React frontend for **GreenBasket**, connecting customers with
 - **Protected Product Details**: Redirects guests to Login and returns right back after authentication; includes quantity picker, Add to Cart, Wishlist, and verified-purchase reviews.
 - **Authentication**: Email/Password login & registration with strict password validation, role selection (Customer / Store Manager), Forgot Password modal, and Firebase Google Social Login.
 - **Role-Based Dashboards (Reload-Safe)**:
-  - **Customer**: Overview with charts, My Cart (`+`/`-`, remove, live summary), Checkout (delivery form, coupons, COD & SSLCommerz), My Orders with live tracking stepper, Wishlist, Profile.
+  - **Customer**: Overview with charts, My Cart (`+`/`-`, remove, live summary), Checkout (delivery form, coupons, COD, **Stripe**, & SSLCommerz), My Orders with live tracking stepper, Wishlist, Profile.
   - **Store Manager**: Store-scoped Overview with charts, My Store CRUD (edit/delete), Add Product with image upload, Manage Orders status workflow, Profile.
   - **Admin**: Platform Overview with MongoDB Aggregation KPIs & charts, Manage Store Managers (activate/deactivate), Manage Transactions with filtering, Stores, Categories, Coupons, Profile.
 - **AI Grocery Shopping Assistant**: Floating Gemini-powered chatbot offering meal ingredients, weekly lists, unit guidance, alternatives for out-of-stock items, and clickable product recommendation cards.
